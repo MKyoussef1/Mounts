@@ -2,6 +2,7 @@ package com.valid.me.mounts.util;
 
 import com.valid.me.mounts.ability.DiveAbility;
 import com.valid.me.mounts.ability.HopAbility;
+import com.valid.me.mounts.ability.SprintAbility;
 import com.valid.me.mounts.core.MountDefinition;
 import com.valid.me.mounts.core.MountRegistry;
 import com.valid.me.mounts.core.MountStats;
@@ -266,6 +267,57 @@ public class MountDefinitions {
             .movementParticle(Particle.DRAGON_BREATH)
             .shopEntry(ShopEntry.vault(50000))
             .guiItem(new ItemStack(Material.DRAGON_EGG))
+            .build());
+
+        // ── STAG ──────────────────────────────────────────────────────────────
+        // Agile land mount with burst sprint.
+        // Shows how to use simple Material icon key mapping in the shop.
+        registry.register(new MountDefinition.Builder("stag")
+            .displayName("§2Stag")
+            .entityType(EntityType.HORSE)
+            .stats(new MountStats.Builder()
+                .baseSpeed(0.26).maxSpeed(0.58)
+                .acceleration(0.055).deceleration(0.09)
+                .steeringFactor(0.25).autojumpHeight(1.2)
+                .swimSpeed(0.16)
+                .scale(1.45).abilityCooldown(5.0)
+                .build())
+            .ability(new SprintAbility("Forest Rush", 1.15))
+            .ambientSound(Sound.ENTITY_HORSE_AMBIENT)
+            .mountSound(Sound.ENTITY_HORSE_GALLOP)
+            .dismountSound(Sound.ENTITY_HORSE_BREATHE)
+            .movementParticle(Particle.FALLING_SPORE_BLOSSOM)
+            .shopEntry(ShopEntry.vault(4500))
+            .guiIconKey("material:WARPED_FUNGUS_ON_A_STICK")
+            .guiItem(new ItemStack(Material.HORSE_SPAWN_EGG))
+            .build());
+
+        // ── VOID RAY ──────────────────────────────────────────────────────────
+        // Premium flier with optional ItemsAdder icon.
+        registry.register(new MountDefinition.Builder("void_ray")
+            .displayName("§5Void Ray")
+            .entityType(EntityType.PHANTOM)
+            .stats(new MountStats.Builder()
+                .canFly(true)
+                .flightSpeed(0.58)
+                .ascentRate(0.012).descentRate(0.012)
+                .takeoffClimbSpeed(0.28).takeoffClearHeight(4.0)
+                .landingDescentSpeed(0.18)
+                .turnRadius(0.20)
+                .hoverDriftFactor(0.10)
+                .flightStamina(40).staminaRecharge(0.22)
+                .maxSpeed(0.58).acceleration(0.045).deceleration(0.05)
+                .steeringFactor(0.20).autojumpHeight(0)
+                .scale(0.9).abilityCooldown(8.0)
+                .build())
+            .ability(new SprintAbility("Phase Burst", 1.35))
+            .ambientSound(Sound.ENTITY_PHANTOM_AMBIENT)
+            .mountSound(Sound.ENTITY_PHANTOM_FLAP)
+            .dismountSound(Sound.ENTITY_PHANTOM_HURT)
+            .movementParticle(Particle.PORTAL)
+            .shopEntry(ShopEntry.coinsEngine(1200, "gems"))
+            .guiIconKey("itemsadder:mounts:void_ray")
+            .guiItem(new ItemStack(Material.PHANTOM_SPAWN_EGG))
             .build());
     }
 }

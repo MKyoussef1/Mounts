@@ -48,6 +48,7 @@ public class SteeringController {
 
     private static void tickTakeoff(ActiveMount mount, MountStats stats, Entity entity, Player rider) {
         entity.setGravity(false);
+        faceRider(entity, rider, rider.getLocation().getPitch());
 
         float  yaw     = rider.getLocation().getYaw();
         double radians = Math.toRadians(yaw);
@@ -74,6 +75,7 @@ public class SteeringController {
 
     private static void tickLanding(ActiveMount mount, MountStats stats, Entity entity, Player rider) {
         entity.setGravity(false);
+        faceRider(entity, rider, rider.getLocation().getPitch());
 
         float  yaw     = rider.getLocation().getYaw();
         double radians = Math.toRadians(yaw);
@@ -103,6 +105,7 @@ public class SteeringController {
 
     private static void tickFlight(ActiveMount mount, MountStats stats, Player rider, Entity entity) {
         entity.setGravity(false);
+        faceRider(entity, rider, rider.getLocation().getPitch());
 
         float  yaw     = rider.getLocation().getYaw();
         float  pitch   = rider.getLocation().getPitch();
@@ -153,13 +156,22 @@ public class SteeringController {
         entity.setGravity(false);
 
         Vector current = mount.getCurrentVelocity();
-        double drift   = stats.getHoverDriftFactor();
+        Player rider = mount.getRider();
+        faceRider(entity, rider, 0);
 
-        double newX = current.getX() * (1.0 - drift);
-        double newZ = current.getZ() * (1.0 - drift);
+        float yaw = rider.getLocation().getYaw();
+        double radians = Math.toRadians(yaw);
+        double glideSpeed = Math.max(stats.getFlightSpeed() * 0.45, current.clone().setY(0).length() * 0.92);
+        double targetX = -Math.sin(radians) * glideSpeed;
+        double targetZ =  Math.cos(radians) * glideSpeed;
+        double drift   = Math.max(0.08, stats.getHoverDriftFactor());
+
+        double newX = current.getX() + (targetX - current.getX()) * drift;
+        double newZ = current.getZ() + (targetZ - current.getZ()) * drift;
+        double glideSink = -Math.max(0.018, stats.getLandingDescentSpeed() * 0.22);
 
         mount.setCurrentVelocity(new Vector(newX, 0, newZ));
-        entity.setVelocity(new Vector(newX, 0, newZ));
+        entity.setVelocity(new Vector(newX, glideSink, newZ));
 
         mount.rechargeStamina(stats.getStaminaRechargeRate());
     }
@@ -169,6 +181,7 @@ public class SteeringController {
     // =========================================================================
 
     private static void tickLand(ActiveMount mount, MountStats stats, Player rider, Entity entity) {
+        faceRider(entity, rider, 0);
         float  yaw     = rider.getLocation().getYaw();
         double radians = Math.toRadians(yaw);
 
@@ -179,7 +192,7 @@ public class SteeringController {
         double newX = approach(current.getX(), targetX, stats.getAcceleration(), stats.getDeceleration());
         double newZ = approach(current.getZ(), targetZ, stats.getAcceleration(), stats.getDeceleration());
 
-        double sf = stats.getSteeringFactor();
+        double sf = Math.max(0.45, stats.getSteeringFactor());
         newX = current.getX() + (newX - current.getX()) * sf;
         newZ = current.getZ() + (newZ - current.getZ()) * sf;
 
@@ -192,6 +205,7 @@ public class SteeringController {
     // =========================================================================
 
     private static void tickSwim(ActiveMount mount, MountStats stats, Player rider, Entity entity) {
+        faceRider(entity, rider, 0);
         float  yaw     = rider.getLocation().getYaw();
         double radians = Math.toRadians(yaw);
 
@@ -235,5 +249,9 @@ public class SteeringController {
         if (current < target) return Math.min(target, current + accel);
         if (current > target) return Math.max(target, current - decel);
         return current;
+    }
+
+    private static void faceRider(Entity entity, Player rider, float pitch) {
+        entity.setRotation(rider.getLocation().getYaw(), pitch);
     }
 }

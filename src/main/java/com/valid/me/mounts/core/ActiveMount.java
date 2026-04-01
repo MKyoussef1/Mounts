@@ -15,7 +15,7 @@ public class ActiveMount {
     private final Entity mountEntity;
     private final Player rider;
 
-    private MountState state = MountState.ACTIVE;
+    private MountState state = MountState.IDLE;
 
     // Velocity accumulator
     private Vector currentVelocity = new Vector(0, 0, 0);
@@ -33,6 +33,7 @@ public class ActiveMount {
 
     // Landing: tracks last recorded height during LANDING phase to detect touchdown
     private double landingPrevY = Double.MAX_VALUE;
+    private int passengerGraceTicks = 12;
 
     public ActiveMount(MountDefinition definition, Entity mountEntity, Player rider) {
         this.definition  = definition;
@@ -66,7 +67,7 @@ public class ActiveMount {
         if (stats.canFly()) {
             switch (state) {
                 case ACTIVE   -> state = MountState.LANDING;
-                case IDLE     -> state = MountState.LANDING;
+                case IDLE     -> state = isGrounded() ? MountState.TAKING_OFF : MountState.LANDING;
                 case TAKING_OFF -> state = MountState.LANDING; // abort takeoff, land
                 case LANDING  -> state = MountState.TAKING_OFF; // abort landing, go up
                 default       -> {}
@@ -169,4 +170,9 @@ public class ActiveMount {
     public boolean isLanding()    { return state == MountState.LANDING; }
     public boolean isDismounting(){ return state == MountState.DISMOUNTING; }
     public boolean isAirborne()   { return !isGrounded(); }
+
+    public boolean hasPassengerGrace() { return passengerGraceTicks > 0; }
+    public void tickPassengerGrace() {
+        if (passengerGraceTicks > 0) passengerGraceTicks--;
+    }
 }

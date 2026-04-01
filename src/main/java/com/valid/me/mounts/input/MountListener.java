@@ -16,7 +16,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 
 import java.util.Optional;
 
@@ -68,28 +72,26 @@ public class MountListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onVehicleExit(VehicleExitEvent event) {
         if (!(event.getExited() instanceof Player player)) return;
+        if (mountManager.getActiveMount(player).isPresent()) event.setCancelled(true);
+    }
 
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onToggleSneak(PlayerToggleSneakEvent event) {
+        if (!event.isSneaking()) return; // trigger on key down only
+        Player player = event.getPlayer();
         Optional<ActiveMount> opt = mountManager.getActiveMount(player);
         if (opt.isEmpty()) return;
 
-        event.setCancelled(true);
-
         ActiveMount mount = opt.get();
-        MountStats  stats = mount.getDefinition().getStats();
+        MountStats stats = mount.getDefinition().getStats();
         boolean realDismount = mount.handleShiftInput();
-
         if (realDismount) {
             mountManager.dismount(player);
             return;
         }
 
-        if (stats.canFly()) {
-            handleFlyingShift(player, mount);
-        } else {
-            // Land / swim gear toggle message
-            String msg = mount.isActive() ? "§aMount active" : "§7Idle — shift again to resume";
-            player.sendActionBar(Component.text(msg));
-        }
+        if (stats.canFly()) handleFlyingShift(player, mount);
+        else player.sendActionBar(Component.text(mount.isActive() ? "§aMount active" : "§7Idle — shift again to resume"));
     }
 
     /**
@@ -175,6 +177,25 @@ public class MountListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
+        mountManager.dismount(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerTeleport(PlayerTeleportEvent event) {
+        // Avoid ghost mounts/orphans when players are teleported by other plugins.
+        if (event.getTo() == null) return;
+        if (event.getFrom().getWorld().equals(event.getTo().getWorld())
+            && event.getFrom().distanceSquared(event.getTo()) < 256) return;
+        mountManager.dismount(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerChangedWorld(PlayerChangedWorldEvent event) {
+        mountManager.dismount(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerDeath(PlayerDeathEvent event) {
         mountManager.dismount(event.getPlayer());
     }
 
