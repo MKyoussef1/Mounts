@@ -33,6 +33,7 @@ public class ActiveMount {
 
     // Landing: tracks last recorded height during LANDING phase to detect touchdown
     private double landingPrevY = Double.MAX_VALUE;
+    private int passengerGraceTicks = 12;
 
     public ActiveMount(MountDefinition definition, Entity mountEntity, Player rider) {
         this.definition  = definition;
@@ -169,4 +170,9 @@ public class ActiveMount {
     public boolean isLanding()    { return state == MountState.LANDING; }
     public boolean isDismounting(){ return state == MountState.DISMOUNTING; }
     public boolean isAirborne()   { return !isGrounded(); }
+
+    public boolean hasPassengerGrace() { return passengerGraceTicks > 0; }
+    public void tickPassengerGrace() {
+        if (passengerGraceTicks > 0) passengerGraceTicks--;
+    }
 }

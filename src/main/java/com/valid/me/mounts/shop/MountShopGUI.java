@@ -77,7 +77,7 @@ public class MountShopGUI {
         boolean owned     = isOwned(player, def, data);
         boolean canAfford = economy.canAfford(player, def.getShopEntry());
 
-        ItemStack icon = def.getGuiItem().clone();
+        ItemStack icon = ShopIconResolver.resolveIcon(player, def);
         ItemMeta meta  = icon.getItemMeta();
 
         // --- Name ---
@@ -117,6 +117,8 @@ public class MountShopGUI {
             if (canAfford) lore.add("§eLeft-click to purchase");
             else           lore.add("§cCannot afford");
         }
+        lore.add("§8F = ability / jump");
+        lore.add("§8Shift = mode / land / dismount");
 
         // Hidden id marker — used by ShopListener to identify what was clicked
         lore.add(ID_LORE_MARKER + def.getId());

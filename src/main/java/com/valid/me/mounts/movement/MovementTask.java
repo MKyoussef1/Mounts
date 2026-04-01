@@ -35,12 +35,13 @@ public class MovementTask extends BukkitRunnable {
         tick++;
 
         for (ActiveMount mount : mountManager.allActiveMounts()) {
+            mount.tickPassengerGrace();
 
             if (!mount.getRider().isOnline()) {
                 mountManager.dismount(mount.getRider());
                 continue;
             }
-            if (!mount.getMountEntity().getPassengers().contains(mount.getRider())) {
+            if (!mount.hasPassengerGrace() && !mount.getMountEntity().getPassengers().contains(mount.getRider())) {
                 mountManager.dismount(mount.getRider());
                 continue;
             }
