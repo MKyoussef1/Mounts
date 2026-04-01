@@ -9,6 +9,7 @@ import com.valid.me.mounts.util.EntityVariantUtil;
 import com.valid.me.mounts.util.MountTag;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
@@ -56,6 +57,9 @@ public class MountManager {
         entity.setSilent(true);
         entity.setInvulnerable(true);
         entity.setPersistent(false);
+        if (entity instanceof LivingEntity living) {
+            living.setAI(false);
+        }
 
         // Apply entity variant (fox type, frog variant, cat type, etc.)
         def.getEntityVariant().ifPresent(v -> EntityVariantUtil.apply(entity, v));

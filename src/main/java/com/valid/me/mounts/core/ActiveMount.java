@@ -15,7 +15,7 @@ public class ActiveMount {
     private final Entity mountEntity;
     private final Player rider;
 
-    private MountState state = MountState.ACTIVE;
+    private MountState state = MountState.IDLE;
 
     // Velocity accumulator
     private Vector currentVelocity = new Vector(0, 0, 0);
@@ -67,7 +67,7 @@ public class ActiveMount {
         if (stats.canFly()) {
             switch (state) {
                 case ACTIVE   -> state = MountState.LANDING;
-                case IDLE     -> state = MountState.LANDING;
+                case IDLE     -> state = isGrounded() ? MountState.TAKING_OFF : MountState.LANDING;
                 case TAKING_OFF -> state = MountState.LANDING; // abort takeoff, land
                 case LANDING  -> state = MountState.TAKING_OFF; // abort landing, go up
                 default       -> {}

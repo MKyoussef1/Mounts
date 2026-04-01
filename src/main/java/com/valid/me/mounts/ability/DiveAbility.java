@@ -1,6 +1,7 @@
 package com.valid.me.mounts.ability;
 
 import com.valid.me.mounts.core.ActiveMount;
+import com.valid.me.mounts.core.MountState;
 import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.util.Vector;
@@ -21,7 +22,10 @@ public class DiveAbility implements MountAbility {
     public void execute(ActiveMount mount) {
         Entity entity = mount.getMountEntity();
         Vector v = entity.getVelocity();
-        entity.setVelocity(new Vector(v.getX(), -diveForce, v.getZ()));
+        Vector next = new Vector(v.getX(), -diveForce, v.getZ());
+        entity.setVelocity(next);
+        mount.setCurrentVelocity(next.clone().setY(0));
+        mount.setState(MountState.ACTIVE);
         entity.getWorld().playSound(entity.getLocation(), Sound.ENTITY_GENERIC_SPLASH, 1.2f, 1.0f);
     }
 
