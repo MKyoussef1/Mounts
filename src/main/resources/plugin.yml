@@ -1,0 +1,69 @@
+name: Mounts
+version: '1.0.0'
+main: com.valid.me.mounts.Mounts
+api-version: '1.21'
+description: Custom mount engine — look-direction steering, gear-box shift input, flight model, shop GUI.
+authors: [ valid ]
+
+depend:
+  - packetevents
+
+softdepend:
+  - Vault
+  - CoinsEngine
+  - PlaceholderAPI
+
+commands:
+  mount:
+    description: Summon or manage mounts.
+    usage: /mount <type|list>
+    permission: mounts.command.mount
+  dismount:
+    description: Dismount your current mount.
+    usage: /dismount
+    permission: mounts.command.dismount
+  mountshop:
+    description: Open the mount shop GUI.
+    usage: /mountshop
+    permission: mounts.shop
+
+permissions:
+  mounts.command.mount:
+    description: Access to /mount command.
+    default: op
+  mounts.command.dismount:
+    description: Access to /dismount command.
+    default: op
+  mounts.shop:
+    description: Access to /mountshop.
+    default: true
+  mounts.shop.free:
+    description: All free mounts are available.
+    default: true
+  mounts.ride.*:
+    description: Permission to ride all mount types.
+    default: op
+  mounts.ride.jaguar:
+    default: op
+  mounts.ride.fox:
+    default: op
+  mounts.ride.arctic_fox:
+    default: op
+  mounts.ride.frog:
+    default: op
+  mounts.ride.warm_frog:
+    default: op
+  mounts.ride.deepdiver:
+    default: op
+  mounts.ride.griffin:
+    default: op
+  mounts.ride.crimson_griffin:
+    default: op
+  mounts.ride.dragon:
+    default: op
+  mounts.vip.arctic_fox:
+    description: VIP unlock for Arctic Fox.
+    default: false
+  mounts.donor.crimson_griffin:
+    description: Donor unlock for Crimson Griffin.
+    default: false
