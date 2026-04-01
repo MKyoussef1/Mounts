@@ -33,6 +33,7 @@ public class MountDefinition {
     private final Particle movementParticle;
     private final ShopEntry shopEntry;
     private final ItemStack guiItem;
+    private final String guiIconKey;
     private final boolean hasAbility;
 
     private MountDefinition(Builder b) {
@@ -48,6 +49,7 @@ public class MountDefinition {
         this.movementParticle = b.movementParticle;
         this.shopEntry        = b.shopEntry;
         this.guiItem          = b.guiItem != null ? b.guiItem : defaultIcon(b.entityType);
+        this.guiIconKey       = b.guiIconKey;
         this.hasAbility       = b.ability != null;
     }
 
@@ -74,6 +76,7 @@ public class MountDefinition {
     public Optional<Particle> getMovementParticle() { return Optional.ofNullable(movementParticle); }
     public ShopEntry getShopEntry()                 { return shopEntry; }
     public ItemStack getGuiItem()                   { return guiItem; }
+    public Optional<String> getGuiIconKey()         { return Optional.ofNullable(guiIconKey); }
 
     // -------------------------------------------------------------------------
     public static class Builder {
@@ -89,6 +92,7 @@ public class MountDefinition {
         private Particle movementParticle = null;
         private ShopEntry shopEntry     = ShopEntry.free();
         private ItemStack guiItem       = null;
+        private String guiIconKey       = null;
 
         public Builder(String id) { this.id = id; }
 
@@ -103,6 +107,7 @@ public class MountDefinition {
         public Builder movementParticle(Particle v) { movementParticle = v;  return this; }
         public Builder shopEntry(ShopEntry v)       { shopEntry = v;         return this; }
         public Builder guiItem(ItemStack v)         { guiItem = v;           return this; }
+        public Builder guiIconKey(String v)         { guiIconKey = v;        return this; }
 
         public MountDefinition build() {
             if (id == null || entityType == null || stats == null)
